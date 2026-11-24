@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: mini-banking
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/minibanking}
+    username: ${DB_USER:minibanking}
+    password: ${DB_PASSWORD:local_dev_only}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
