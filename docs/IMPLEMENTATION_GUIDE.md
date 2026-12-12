@@ -1,5 +1,7 @@
 # Lộ trình tự xây Mini Banking
 
+Đây là tài liệu học theo bộ khung ban đầu. Để chạy backend hiện tại và xem hợp đồng API, dùng [quy trình chạy và thử backend](BACKEND_WORKFLOW.md).
+
 Tài liệu này đi theo bộ khung hiện có. Đây là ứng dụng **tiền mô phỏng**, một backend Spring Boot và một frontend React. Các đoạn code dưới đây là mẫu để bạn tự hoàn thiện entity, repository, xử lý lỗi và kiểm thử; chúng chưa phải file Java hoàn chỉnh có thể copy chạy ngay.
 
 ## 0. Khởi động và đọc bộ khung

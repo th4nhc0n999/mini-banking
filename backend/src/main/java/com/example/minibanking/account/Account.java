@@ -50,4 +50,18 @@ public class Account {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    public void debit(long amount) {
+        if (amount <= 0 || amount > balance) {
+            throw new IllegalArgumentException("Invalid debit amount");
+        }
+        balance -= amount;
+    }
+
+    public void credit(long amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Invalid credit amount");
+        }
+        balance = Math.addExact(balance, amount);
+    }
 }

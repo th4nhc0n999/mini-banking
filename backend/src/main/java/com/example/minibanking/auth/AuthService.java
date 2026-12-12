@@ -1,7 +1,10 @@
 package com.example.minibanking.auth;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,8 +41,11 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Số điện thoại đã được sử dụng");
         }
 
+        if (request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu tối đa 72 byte UTF-8");
+        }
         String passwordHash = passwordEncoder.encode(request.getPassword());
-        User user = userRepository.save(new User(email, phone, passwordHash, fullName));
+        User user = saveNewUser(new User(email, phone, passwordHash, fullName));
 
         Account account = accountRepository.save(
                 new Account(user, accountNumberGenerator.next()));
@@ -53,4 +59,24 @@ public class AuthService {
                 .build();
     }
 
+    public User currentUser(String email) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+
+    private User saveNewUser(User user) {
+        try {
+            return userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException exception) {
+            if (exception.getCause() instanceof ConstraintViolationException violation) {
+                if ("users_email_key".equals(violation.getConstraintName())) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Email đã được sử dụng");
+                }
+                if ("users_phone_number_key".equals(violation.getConstraintName())) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Số điện thoại đã được sử dụng");
+                }
+            }
+            throw exception;
+        }
+    }
 }

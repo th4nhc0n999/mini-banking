@@ -11,4 +11,7 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  jackson:
+    deserialization:
+      accept-float-as-int: false
 
